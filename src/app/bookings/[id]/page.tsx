@@ -14,6 +14,8 @@ import {
   Phone,
   MessageSquare,
   ExternalLink,
+  CalendarCheck,
+  X,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
@@ -30,6 +32,10 @@ export default function BookingChatPage() {
   const [sending, setSending] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [checkInDate, setCheckInDate] = useState("");
+  const [duration, setDuration] = useState("شهر واحد");
+  const [confirmNotes, setConfirmNotes] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -93,14 +99,22 @@ export default function BookingChatPage() {
     scrollToBottom();
   }, [messages.length]);
 
-  const handleAction = async (action: "APPROVE" | "REJECT" | "CONFIRM" | "CANCEL", markPropertyRented = false) => {
+  const handleAction = async (
+    action: "APPROVE" | "REJECT" | "CONFIRM" | "CANCEL",
+    markPropertyRented = false,
+    details?: { checkInDate?: string; duration?: string; notes?: string }
+  ) => {
     setActionLoading(true);
     setError(null);
     try {
       const res = await fetch(`/api/bookings/${bookingId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, markPropertyRented }),
+        body: JSON.stringify({
+          action,
+          markPropertyRented,
+          ...details,
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
@@ -262,11 +276,11 @@ export default function BookingChatPage() {
             <button
               type="button"
               disabled={actionLoading}
-              onClick={() => handleAction("CONFIRM", true)}
+              onClick={() => setShowConfirmModal(true)}
               className="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Handshake className="w-4 h-4" />
-              <span>تأكيد إتمام الحجز (تم التأجير)</span>
+              <span>تأكيد إتمام الحجز بعد التفاوض</span>
             </button>
             <button
               type="button"
@@ -364,6 +378,107 @@ export default function BookingChatPage() {
             {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           </button>
         </form>
+      )}
+
+      {/* Post-Negotiation Final Booking Confirmation Modal */}
+      {showConfirmModal && (
+        <div
+          onClick={() => setShowConfirmModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-right"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <div className="w-9 h-9 rounded-xl bg-brand-50 text-brand-800 flex items-center justify-center">
+                  <CalendarCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900">تثبيت تفاصيل الحجز المتفق عليها</h3>
+                  <p className="text-[11px] text-slate-500">يتم إدخالها بعد الاتفاق في التفاوض</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowConfirmModal(false)}
+                className="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                await handleAction("CONFIRM", true, {
+                  checkInDate,
+                  duration,
+                  notes: confirmNotes,
+                });
+                setShowConfirmModal(false);
+              }}
+              className="space-y-3.5"
+            >
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">تاريخ الوصول المتفق عليه</label>
+                <input
+                  type="date"
+                  required
+                  value={checkInDate}
+                  onChange={(e) => setCheckInDate(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 p-3 rounded-2xl text-xs font-bold focus:ring-2 focus:ring-brand-700"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">مدة الإيجار المتفق عليها</label>
+                <select
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 p-3 rounded-2xl text-xs font-bold focus:ring-2 focus:ring-brand-700"
+                >
+                  <option value="يوم واحد">يوم واحد</option>
+                  <option value="3 أيام">3 أيام</option>
+                  <option value="أسبوع">أسبوع</option>
+                  <option value="شهر واحد">شهر واحد</option>
+                  <option value="3 أشهر">3 أشهر</option>
+                  <option value="6 أشهر فأكثر">6 أشهر فأكثر</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">ملاحظات الاتفاق (اختياري)</label>
+                <textarea
+                  rows={2}
+                  value={confirmNotes}
+                  onChange={(e) => setConfirmNotes(e.target.value)}
+                  placeholder="السعر المتفق عليه أو أي شروط إضافية..."
+                  className="w-full bg-slate-50 border border-slate-200 p-3 rounded-2xl text-xs font-semibold focus:ring-2 focus:ring-brand-700"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={actionLoading}
+                className="w-full py-3.5 bg-brand-800 hover:bg-brand-700 text-white rounded-2xl text-xs font-extrabold shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                {actionLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>جاري التأكيد...</span>
+                  </>
+                ) : (
+                  <>
+                    <Handshake className="w-4 h-4 text-brand-400" />
+                    <span>تأكيد إتمام الحجز الآن</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );

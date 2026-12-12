@@ -62,38 +62,29 @@ export default function PropertyDetailClient({
   const isFavorite = mounted && !isGuest && isFav(property.id);
   const [showLoginModal, setShowLoginModal] = useState(false);
 
-  // Booking Request Modal state
+  // Direct Negotiation Chat state
   const router = useRouter();
-  const [showBookingModal, setShowBookingModal] = useState(false);
-  const [checkInDate, setCheckInDate] = useState("");
-  const [duration, setDuration] = useState("شهر واحد");
-  const [bookingNotes, setBookingNotes] = useState("");
   const [bookingLoading, setBookingLoading] = useState(false);
-  const [bookingError, setBookingError] = useState<string | null>(null);
 
-  const handleBookingSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleStartNegotiation = async () => {
+    if (bookingLoading) return;
     setBookingLoading(true);
-    setBookingError(null);
     try {
       const res = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           propertyId: property.id,
-          checkInDate,
-          duration,
-          notes: bookingNotes,
         }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || "تعذر إرسال طلب الحجز");
+        alert(data.error || "تعذر فتح التفاوض");
+        return;
       }
-      setShowBookingModal(false);
       router.push(`/bookings/${data.booking.id}`);
-    } catch (err: any) {
-      setBookingError(err.message || "حدث خطأ أثناء إرسال الطلب");
+    } catch {
+      alert("حدث خطأ أثناء الاتصال بالخادم");
     } finally {
       setBookingLoading(false);
     }
@@ -337,11 +328,21 @@ export default function PropertyDetailClient({
           {!isOwner && (
             <button
               type="button"
-              onClick={() => setShowBookingModal(true)}
-              className="w-full flex items-center justify-center gap-2 bg-brand-800 hover:bg-brand-700 active:scale-98 text-white py-3.5 px-4 rounded-2xl text-sm font-extrabold transition shadow-md cursor-pointer"
+              disabled={bookingLoading}
+              onClick={handleStartNegotiation}
+              className="w-full flex items-center justify-center gap-2 bg-brand-800 hover:bg-brand-700 active:scale-98 text-white py-3.5 px-4 rounded-2xl text-sm font-extrabold transition shadow-md cursor-pointer disabled:opacity-60"
             >
-              <CalendarCheck className="w-5 h-5 text-brand-400" />
-              <span>طلب حجز والتفاوض مع المالك</span>
+              {bookingLoading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin text-brand-400" />
+                  <span>جاري فتح غرفة التفاوض...</span>
+                </>
+              ) : (
+                <>
+                  <MessageSquare className="w-5 h-5 text-brand-400" />
+                  <span>تفاوض ودردشة مع المالك</span>
+                </>
+              )}
             </button>
           )}
 
@@ -572,102 +573,6 @@ export default function PropertyDetailClient({
                 إلغاء
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Booking Request Modal */}
-      {showBookingModal && (
-        <div
-          onClick={() => setShowBookingModal(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-right"
-          >
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-brand-50 text-brand-800 flex items-center justify-center">
-                  <CalendarCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-extrabold text-slate-900">إرسال طلب حجز للشقة</h3>
-                  <p className="text-[11px] text-slate-500">سيصل إشعار فوري للمالك للموافقة وفتح التفاوض</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowBookingModal(false)}
-                className="p-1.5 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-800"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {bookingError && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-800 text-xs font-bold">
-                {bookingError}
-              </div>
-            )}
-
-            <form onSubmit={handleBookingSubmit} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">تاريخ الوصول المتوقع</label>
-                <input
-                  type="date"
-                  required
-                  value={checkInDate}
-                  onChange={(e) => setCheckInDate(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 p-3 rounded-2xl text-xs font-bold focus:ring-2 focus:ring-brand-700"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">مدة الإيجار المطلوبة</label>
-                <select
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 p-3 rounded-2xl text-xs font-bold focus:ring-2 focus:ring-brand-700"
-                >
-                  <option value="يوم واحد">يوم واحد</option>
-                  <option value="3 أيام">3 أيام</option>
-                  <option value="أسبوع">أسبوع</option>
-                  <option value="شهر واحد">شهر واحد</option>
-                  <option value="3 أشهر">3 أشهر</option>
-                  <option value="6 أشهر فأكثر">6 أشهر فأكثر</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">ملاحظات للمالك (اختياري)</label>
-                <textarea
-                  rows={2}
-                  value={bookingNotes}
-                  onChange={(e) => setBookingNotes(e.target.value)}
-                  placeholder="عدد الأشخاص، وقت الوصول، أو أي استفسار..."
-                  className="w-full bg-slate-50 border border-slate-200 p-3 rounded-2xl text-xs font-semibold focus:ring-2 focus:ring-brand-700"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={bookingLoading}
-                className="w-full py-3.5 bg-brand-800 hover:bg-brand-700 text-white rounded-2xl text-xs font-extrabold shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-              >
-                {bookingLoading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>جاري إرسال الطلب...</span>
-                  </>
-                ) : (
-                  <>
-                    <CalendarCheck className="w-4 h-4 text-brand-400" />
-                    <span>إرسال طلب الحجز الآن</span>
-                  </>
-                )}
-              </button>
-            </form>
           </div>
         </div>
       )}

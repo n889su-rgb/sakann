@@ -96,7 +96,7 @@ export async function PATCH(
       return NextResponse.json({ success: false, error: "غير مصرح لك" }, { status: 403 });
     }
 
-    const { action, markPropertyRented } = await request.json();
+    const { action, markPropertyRented, checkInDate, duration, notes } = await request.json();
 
     if (action === "APPROVE") {
       if (!isLandlord && !isAdmin) {
@@ -157,7 +157,12 @@ export async function PATCH(
 
       const updated = await prisma.booking.update({
         where: { id: booking.id },
-        data: { status: "CONFIRMED" },
+        data: {
+          status: "CONFIRMED",
+          checkInDate: checkInDate || booking.checkInDate,
+          duration: duration || booking.duration,
+          notes: notes !== undefined ? notes : booking.notes,
+        },
       });
 
       if (markPropertyRented) {
@@ -167,11 +172,17 @@ export async function PATCH(
         });
       }
 
+      const detailsParts = [
+        checkInDate ? `تاريخ الوصول: ${checkInDate}` : null,
+        duration ? `المدة: ${duration}` : null,
+      ].filter(Boolean);
+      const summaryText = detailsParts.length > 0 ? ` (${detailsParts.join(" • ")})` : "";
+
       await prisma.bookingMessage.create({
         data: {
           bookingId: booking.id,
           senderId: user.id,
-          content: "🤝 تم تأكيد إتمام الحجز بنجاح عبر منصة بَيْت! نتمنى لكم إقامة سعيدة.",
+          content: `🤝 تم تأكيد إتمام الحجز بنجاح عبر منصة بَيْت!${summaryText}`,
         },
       });
 

@@ -145,15 +145,15 @@ export async function POST(request: Request) {
         duration: safeDuration,
         proposedPrice: proposedPrice ? Number(proposedPrice) : null,
         notes: safeNotes,
-        status: "PENDING",
+        status: "NEGOTIATING",
       },
     });
 
     // Notify landlord immediately (in-app + background push)
     await createAndSendNotification({
       userId: property.landlordId,
-      title: "طلب حجز جديد لشقتك 🏠",
-      body: `طلب ${user.name} حجز "${property.title}"${safeDuration ? ` لمدة ${safeDuration}` : ""}. اضغط للموافقة والتفاوض.`,
+      title: "محادثة تفاوض جديدة لشقتك 💬",
+      body: `بدأ ${user.name} التفاوض حول "${property.title}". اضغط للرد والموافقة على الحجز.`,
       type: "BOOKING",
       link: `/bookings/${booking.id}`,
       onlyPushIfOffline: false,
@@ -162,7 +162,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       booking,
-      message: "تم إرسال طلب الحجز للمالك بنجاح! سيصلك إشعار فور موافقته.",
+      message: "تم فتح غرفة التفاوض مع المالك بنجاح!",
     });
   } catch (error: any) {
     console.error("POST Booking Error:", error);
