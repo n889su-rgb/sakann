@@ -55,6 +55,7 @@ export default function AdminDashboardPage() {
   const [properties, setProperties] = useState<any[]>([]);
   const [leads, setLeads] = useState<any[]>([]);
   const [reports, setReports] = useState<any[]>([]);
+  const [bookings, setBookings] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [userStats, setUserStats] = useState({
     totalUsers: 0,
@@ -96,7 +97,7 @@ export default function AdminDashboardPage() {
   const [bankakName, setBankakName] = useState("منصة بيت العقارية");
 
   // Tab State
-  const [activeTab, setActiveTab] = useState<"settings" | "properties" | "leads" | "reports" | "users">("users");
+  const [activeTab, setActiveTab] = useState<"settings" | "properties" | "leads" | "reports" | "users" | "bookings">("users");
 
   useEffect(() => {
     checkAdminAuth();
@@ -206,6 +207,13 @@ export default function AdminDashboardPage() {
         if (usersData.stats) {
           setUserStats(usersData.stats);
         }
+      }
+
+      // 6. Bookings & Negotiations
+      const bookingsRes = await fetch("/api/bookings?scope=admin");
+      const bookingsData = await bookingsRes.json();
+      if (bookingsData.success) {
+        setBookings(bookingsData.bookings || []);
       }
     } catch (err) {
       console.error("Admin fetch error:", err);
@@ -909,6 +917,18 @@ export default function AdminDashboardPage() {
         </button>
 
         <button
+          onClick={() => setActiveTab("bookings")}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 ${
+            activeTab === "bookings"
+              ? "bg-brand-800 text-white shadow"
+              : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
+          }`}
+        >
+          <MessageSquare className="w-4 h-4" />
+          الحجوزات والتفاوض ({bookings.length})
+        </button>
+
+        <button
           onClick={() => setActiveTab("reports")}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 ${
             activeTab === "reports"
@@ -920,6 +940,114 @@ export default function AdminDashboardPage() {
           البلاغات ({reports.length})
         </button>
       </div>
+
+      {/* TAB: BOOKINGS & NEGOTIATIONS */}
+      {activeTab === "bookings" && (
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">متابعة الحجوزات والتفاوض والعمولات</h2>
+              <p className="text-xs text-slate-500">
+                سجل كامل بجميع محادثات التفاوض الجارية والحجوزات المؤكدة عبر المنصة
+              </p>
+            </div>
+            <div className="flex items-center gap-2 text-xs font-bold">
+              <span className="bg-brand-50 text-brand-800 border border-brand-200 px-3 py-1.5 rounded-xl">
+                جاري التفاوض: {bookings.filter((b) => b.status === "NEGOTIATING").length}
+              </span>
+              <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl">
+                حجوزات مؤكدة: {bookings.filter((b) => b.status === "CONFIRMED").length}
+              </span>
+            </div>
+          </div>
+
+          {bookings.length === 0 ? (
+            <div className="py-12 text-center text-slate-400 text-xs font-bold">
+              لا توجد عمليات تفاوض أو حجوزات مسجلة بعد
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {bookings.map((b) => {
+                const priceVal = b.property?.price || 0;
+                const commVal = Math.round((priceVal * (tenantPercent || 5)) / 100);
+                return (
+                  <div
+                    key={b.id}
+                    className="p-4 rounded-2xl border border-slate-200 hover:border-brand-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-sm text-slate-900">{b.property?.title}</span>
+                        <span
+                          className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                            b.status === "CONFIRMED"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : b.status === "NEGOTIATING"
+                              ? "bg-brand-50 text-brand-800 border-brand-200"
+                              : "bg-slate-100 text-slate-600 border-slate-200"
+                          }`}
+                        >
+                          {b.status === "CONFIRMED"
+                            ? "مؤكد ✓"
+                            : b.status === "NEGOTIATING"
+                            ? "جاري التفاوض"
+                            : b.status === "PENDING"
+                            ? "قيد الانتظار"
+                            : b.status === "REJECTED"
+                            ? "مرفوض"
+                            : "ملغي"}
+                        </span>
+                      </div>
+                      <div className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+                        <span>المستأجر: <strong className="text-slate-700">{b.tenant?.name}</strong></span>
+                        <span>•</span>
+                        <span>المالك: <strong className="text-slate-700">{b.landlord?.name}</strong></span>
+                        {b.checkInDate && (
+                          <>
+                            <span>•</span>
+                            <span>الوصول: <strong>{b.checkInDate}</strong></span>
+                          </>
+                        )}
+                        {b.duration && (
+                          <>
+                            <span>•</span>
+                            <span>المدة: <strong>{b.duration}</strong></span>
+                          </>
+                        )}
+                      </div>
+                      {b.lastMessage && (
+                        <p className="text-[11px] text-slate-400">
+                          آخر رسالة: {b.lastMessage.content}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex sm:flex-col items-end justify-between gap-2 shrink-0">
+                      <div className="text-left">
+                        <span className="text-xs font-extrabold text-brand-900 block">
+                          {priceVal.toLocaleString()} {b.property?.currency}
+                        </span>
+                        <span className="text-[10px] font-bold text-emerald-700">
+                          عمولة {tenantPercent}%: {commVal.toLocaleString()} {b.property?.currency}
+                        </span>
+                      </div>
+                      <a
+                        href={`/bookings/${b.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-800 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-xl transition"
+                      >
+                        <span>عرض المحادثة</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* TAB 1: COMMISSION SWITCH & SETTINGS */}
       {activeTab === "settings" && (

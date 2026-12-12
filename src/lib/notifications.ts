@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { initializeApp, getApps, cert } from "firebase-admin/app";
+import { getMessaging } from "firebase-admin/messaging";
 
 interface SendNotificationInput {
   userId: string;
@@ -13,9 +15,27 @@ interface SendNotificationInput {
   onlyPushIfOffline?: boolean;
 }
 
+function getFirebaseMessaging() {
+  const rawJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!rawJson) return null;
+
+  try {
+    if (!getApps().length) {
+      const serviceAccount = JSON.parse(rawJson);
+      initializeApp({
+        credential: cert(serviceAccount),
+      });
+    }
+    return getMessaging();
+  } catch (err) {
+    console.error("[BAYT FIREBASE INIT ERROR]", err);
+    return null;
+  }
+}
+
 /**
  * Creates an in-app notification in PostgreSQL and dispatches a background push
- * notification (Firebase FCM) to all registered devices of the user.
+ * notification (Firebase FCM v1) to all registered devices of the user.
  */
 export async function createAndSendNotification({
   userId,
@@ -63,42 +83,54 @@ export async function createAndSendNotification({
       return { notification, pushed: 0 };
     }
 
-    const fcmServerKey = process.env.FCM_SERVER_KEY;
-    if (!fcmServerKey) {
-      // FCM not configured yet (Stage 2 mobile setup); log for visibility
+    const messaging = getFirebaseMessaging();
+    if (!messaging) {
       console.log(`[BAYT PUSH QUEUED] To user ${userId} (${devices.length} devices): ${title} - ${body}`);
       return { notification, pushed: 0, pendingFcmConfig: true };
     }
 
     let sentCount = 0;
-    for (const device of devices) {
-      try {
-        const res = await fetch("https://fcm.googleapis.com/fcm/send", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `key=${fcmServerKey}`,
+    const tokens = devices.map((d) => d.token);
+
+    try {
+      const res = await messaging.sendEachForMulticast({
+        tokens,
+        notification: {
+          title,
+          body,
+        },
+        data: {
+          type,
+          link,
+          title,
+          body,
+        },
+        android: {
+          priority: "high",
+          notification: {
+            sound: "default",
+            channelId: "bayt_notifications",
           },
-          body: JSON.stringify({
-            to: device.token,
-            priority: "high",
-            notification: {
-              title,
-              body,
-              sound: "default",
-            },
-            data: {
-              type,
-              link,
-              title,
-              body,
-            },
-          }),
+        },
+      });
+      sentCount = res.successCount;
+
+      // Clean up invalid/expired tokens automatically
+      if (res.failureCount > 0) {
+        const invalidTokens: string[] = [];
+        res.responses.forEach((resp, idx: number) => {
+          if (!resp.success && resp.error?.code === "messaging/registration-token-not-registered") {
+            invalidTokens.push(tokens[idx]);
+          }
         });
-        if (res.ok) sentCount++;
-      } catch (err) {
-        console.error("[BAYT PUSH ERROR]", err);
+        if (invalidTokens.length > 0) {
+          await prisma.deviceToken.deleteMany({
+            where: { token: { in: invalidTokens } },
+          });
+        }
       }
+    } catch (err) {
+      console.error("[BAYT FCM MULTICAST ERROR]", err);
     }
 
     return { notification, pushed: sentCount };
