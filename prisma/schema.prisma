@@ -324,3 +324,10 @@ model Notification {
   @@index([userId, isRead])
   @@index([createdAt])
 }
+
+model UploadedImage {
+  id        String   @id @default(cuid())
+  mimeType  String
+  data      Bytes
+  createdAt DateTime @default(now())
+}

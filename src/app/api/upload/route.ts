@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
-import { writeFile } from "fs/promises";
-import path from "path";
-import crypto from "crypto";
 import { getCurrentUser } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { prisma } from "@/lib/prisma";
 
-const ALLOWED_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp"]);
 const ALLOWED_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 Megabytes
+const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4 Megabytes
 
 export async function POST(request: Request) {
   try {
@@ -40,7 +37,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "لم يتم اختيار أي ملف" }, { status: 400 });
     }
 
-    // 3. MIME Type Validation (Strictly prohibit SVGs and executables)
+    // 3. MIME Type Validation
     const mimeType = (file.type || "").toLowerCase().trim();
     if (!ALLOWED_MIME_TYPES.has(mimeType)) {
       return NextResponse.json(
@@ -52,26 +49,24 @@ export async function POST(request: Request) {
     // 4. File Size Validation
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { success: false, error: "حجم الصورة يتجاوز الحد المسموح به (5 ميجابايت)" },
+        { success: false, error: "حجم الصورة يتجاوز الحد المسموح به (4 ميجابايت)" },
         { status: 400 }
       );
     }
 
-    // 5. File Extension Sanitization
-    const rawExt = file.name.split(".").pop()?.toLowerCase().trim() || "jpg";
-    const ext = ALLOWED_EXTENSIONS.has(rawExt) ? rawExt : "jpg";
-
-    // 6. Cryptographically Random Safe Filename
-    const randomName = crypto.randomBytes(16).toString("hex");
-    const filename = `sakan_${Date.now()}_${randomName}.${ext}`;
-    const uploadPath = path.join(process.cwd(), "public", "uploads", filename);
-
+    // 5. Store persistently in PostgreSQL (works seamlessly on Vercel Serverless)
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    await writeFile(uploadPath, buffer);
+    const saved = await prisma.uploadedImage.create({
+      data: {
+        mimeType,
+        data: buffer,
+      },
+      select: { id: true },
+    });
 
-    const publicUrl = `/uploads/${filename}`;
+    const publicUrl = `/api/images/${saved.id}`;
 
     return NextResponse.json({
       success: true,
