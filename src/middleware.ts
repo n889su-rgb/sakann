@@ -32,6 +32,8 @@ export async function middleware(request: NextRequest) {
   // 2. Bypass public authentication APIs and public GET APIs
   if (
     pathname.startsWith("/api/auth") ||
+    (pathname.startsWith("/api/images/") && request.method === "GET") ||
+    (pathname === "/api/notifications" && request.method === "GET") ||
     (pathname === "/api/properties" && request.method === "GET") ||
     (pathname === "/api/admin/settings" && request.method === "GET")
   ) {
@@ -86,9 +88,11 @@ export async function middleware(request: NextRequest) {
     (page) => pathname === page || pathname.startsWith(page + "/")
   );
 
-  // Guest-allowed pages: Home `/` and property view `/properties/[id]` (excluding `/properties/new`, `/properties/[id]/edit`, and `/favorites`)
+  // Guest-allowed pages: Home `/`, `/terms`, `/privacy`, and property view `/properties/[id]` (excluding `/properties/new`, `/properties/[id]/edit`, and `/favorites`)
   const isGuestAllowedPage =
     pathname === "/" ||
+    pathname === "/terms" ||
+    pathname === "/privacy" ||
     (pathname.startsWith("/properties/") && pathname !== "/properties/new" && !pathname.endsWith("/edit")) ||
     isAuthPage;
 
