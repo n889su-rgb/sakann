@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Home, PlusCircle, User, Shield, LogIn, Heart } from "lucide-react";
+import { Home, PlusCircle, User, Shield, LogIn, Heart, MessageSquare } from "lucide-react";
 import { useFavorites } from "@/lib/favorites";
 
 export function Navbar() {
   const pathname = usePathname();
   const [user, setUser] = useState<{ name: string; role: string; avatarUrl?: string | null } | null>(null);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
   const { count: favCount, mounted: favMounted } = useFavorites();
   const displayFavCount = favMounted ? favCount : 0;
 
@@ -27,10 +28,31 @@ export function Navbar() {
       .catch(() => setUser(null));
   }, [pathname]);
 
-  // Navigation items: Guests see only "تصفح", logged-in users see "المفضلة", "أضف عقار", and "حسابي"
+  useEffect(() => {
+    if (!user) {
+      setUnreadAlerts(0);
+      return;
+    }
+    const checkNotifs = () => {
+      fetch("/api/notifications")
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.success) {
+            setUnreadAlerts((d.unreadChatCount || 0) + (d.unreadCount || 0));
+          }
+        })
+        .catch(() => {});
+    };
+    checkNotifs();
+    const timer = setInterval(checkNotifs, 15000);
+    return () => clearInterval(timer);
+  }, [user, pathname]);
+
+  // Navigation items: Guests see only "تصفح", logged-in users see "الحجوزات", "المفضلة", "أضف عقار", and "حسابي"
   const navItems = user
     ? [
         { label: "تصفح", href: "/", icon: Home },
+        { label: "الحجوزات", href: "/bookings", icon: MessageSquare },
         { label: "المفضلة", href: "/favorites", icon: Heart },
         { label: "أضف عقار", href: "/properties/new", icon: PlusCircle },
         { label: "حسابي", href: "/profile", icon: User },
@@ -130,25 +152,45 @@ export function Navbar() {
           {/* User actions - Hidden on Admin portal */}
           {!pathname.startsWith("/admin") && (
             <div className="flex items-center gap-2">
-              {/* Quick Favorites Button in Header (Logged-in members only) */}
+              {/* Quick Bookings/Chat & Favorites Buttons in Header (Logged-in members only) */}
               {user && (
-                <Link
-                  href="/favorites"
-                  className={`relative p-2 rounded-xl border transition ${
-                    pathname === "/favorites"
-                      ? "bg-red-50 text-red-600 border-red-200"
-                      : "bg-white text-slate-700 hover:text-red-500 border-slate-200 hover:bg-slate-50"
-                  }`}
-                  title="الإعلانات المفضلة"
-                  aria-label="المفضلة"
-                >
-                  <Heart className={`w-4 h-4 ${displayFavCount > 0 ? "fill-red-500 text-red-500" : ""}`} />
-                  {displayFavCount > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
-                      {displayFavCount}
-                    </span>
-                  )}
-                </Link>
+                <>
+                  <Link
+                    href="/bookings"
+                    className={`relative p-2 rounded-xl border transition ${
+                      pathname.startsWith("/bookings")
+                        ? "bg-brand-50 text-brand-800 border-brand-200"
+                        : "bg-white text-slate-700 hover:text-brand-800 border-slate-200 hover:bg-slate-50"
+                    }`}
+                    title="الحجوزات والمحادثات"
+                    aria-label="الحجوزات"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    {unreadAlerts > 0 && (
+                      <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-extrabold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center shadow-sm">
+                        {unreadAlerts > 9 ? "9+" : unreadAlerts}
+                      </span>
+                    )}
+                  </Link>
+
+                  <Link
+                    href="/favorites"
+                    className={`relative p-2 rounded-xl border transition ${
+                      pathname === "/favorites"
+                        ? "bg-red-50 text-red-600 border-red-200"
+                        : "bg-white text-slate-700 hover:text-red-500 border-slate-200 hover:bg-slate-50"
+                    }`}
+                    title="الإعلانات المفضلة"
+                    aria-label="المفضلة"
+                  >
+                    <Heart className={`w-4 h-4 ${displayFavCount > 0 ? "fill-red-500 text-red-500" : ""}`} />
+                    {displayFavCount > 0 && (
+                      <span className="absolute -top-1.5 -right-1.5 bg-red-500 text-white text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
+                        {displayFavCount}
+                      </span>
+                    )}
+                  </Link>
+                </>
               )}
 
               {!user ? (

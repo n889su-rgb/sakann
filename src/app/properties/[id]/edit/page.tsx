@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   ArrowRight,
   Camera,
@@ -17,6 +18,12 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { CITIES, DEFAULT_AMENITIES } from "@/lib/constants";
+import { applyBaytWatermark } from "@/lib/watermark";
+
+const LocationPickerMap = dynamic(
+  () => import("@/components/LocationPickerMap").then((m) => m.LocationPickerMap),
+  { ssr: false, loading: () => <div className="h-56 bg-slate-100 rounded-2xl animate-pulse" /> }
+);
 
 export default function EditPropertyPage() {
   const router = useRouter();
@@ -37,6 +44,8 @@ export default function EditPropertyPage() {
   const [title, setTitle] = useState("");
   const [city, setCity] = useState("الخرطوم");
   const [district, setDistrict] = useState("");
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
   const [currency, setCurrency] = useState<"SDG" | "USD">("SDG");
   const [price, setPrice] = useState("0");
   const [bedrooms, setBedrooms] = useState("0");
@@ -68,6 +77,8 @@ export default function EditPropertyPage() {
         setTitle(p.title || "");
         setCity(p.city || "الخرطوم");
         setDistrict(p.district || "");
+        setLatitude(typeof p.latitude === "number" ? p.latitude : null);
+        setLongitude(typeof p.longitude === "number" ? p.longitude : null);
         setCurrency(p.currency === "USD" ? "USD" : "SDG");
         setPrice(String(p.price || 0));
         setBedrooms(String(p.bedrooms || 0));
@@ -116,9 +127,10 @@ export default function EditPropertyPage() {
 
     try {
       for (let i = 0; i < files.length; i++) {
-        const file = files[i];
+        const rawFile = files[i];
+        const watermarkedFile = await applyBaytWatermark(rawFile);
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", watermarkedFile);
 
         const res = await fetch("/api/upload", {
           method: "POST",
@@ -160,6 +172,8 @@ export default function EditPropertyPage() {
           description: description.trim(),
           city,
           district: district || undefined,
+          latitude,
+          longitude,
           price: parseFloat(price) || 0,
           currency,
           bedrooms: parseInt(bedrooms, 10) || 0,
@@ -377,6 +391,16 @@ export default function EditPropertyPage() {
               />
             </div>
           </div>
+
+          <LocationPickerMap
+            city={city}
+            latitude={latitude}
+            longitude={longitude}
+            onChange={(lat, lng) => {
+              setLatitude(lat);
+              setLongitude(lng);
+            }}
+          />
 
           {/* Price & Currency */}
           <div>

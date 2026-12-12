@@ -3,8 +3,15 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ArrowRight, Camera, Check, Plus, Loader2, AlertCircle, Trash2 } from "lucide-react";
 import { CITIES, DEFAULT_AMENITIES } from "@/lib/constants";
+import { applyBaytWatermark } from "@/lib/watermark";
+
+const LocationPickerMap = dynamic(
+  () => import("@/components/LocationPickerMap").then((m) => m.LocationPickerMap),
+  { ssr: false, loading: () => <div className="h-56 bg-slate-100 rounded-2xl animate-pulse" /> }
+);
 
 export default function NewPropertyPage() {
   const router = useRouter();
@@ -17,6 +24,8 @@ export default function NewPropertyPage() {
   const [title, setTitle] = useState("");
   const [city, setCity] = useState("الخرطوم");
   const [district, setDistrict] = useState("");
+  const [latitude, setLatitude] = useState<number | null>(null);
+  const [longitude, setLongitude] = useState<number | null>(null);
   const [currency, setCurrency] = useState<"SDG" | "USD">("SDG");
   const [rentalPeriod, setRentalPeriod] = useState<"MONTHLY" | "DAILY">("MONTHLY");
   const [price, setPrice] = useState("0");
@@ -61,9 +70,10 @@ export default function NewPropertyPage() {
 
     try {
       for (let i = 0; i < files.length; i++) {
-        const file = files[i];
+        const rawFile = files[i];
+        const watermarkedFile = await applyBaytWatermark(rawFile);
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", watermarkedFile);
 
         const res = await fetch("/api/upload", {
           method: "POST",
@@ -108,6 +118,8 @@ export default function NewPropertyPage() {
           description: rentalPeriod === "DAILY" ? `[نظام الإيجار: يومي]\n${description.trim()}` : description.trim(),
           city,
           district: district || undefined,
+          latitude,
+          longitude,
           price: parseFloat(price) || 0,
           currency,
           bedrooms: parseInt(bedrooms, 10) || 0,
@@ -254,6 +266,17 @@ export default function NewPropertyPage() {
             />
           </div>
         </div>
+
+        {/* Exact GPS / Interactive Map Pin */}
+        <LocationPickerMap
+          city={city}
+          latitude={latitude}
+          longitude={longitude}
+          onChange={(lat, lng) => {
+            setLatitude(lat);
+            setLongitude(lng);
+          }}
+        />
 
         {/* Rental Period & Currency */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -29,6 +29,7 @@ model User {
   avatarUrl          String?
   resetToken         String?
   resetTokenExpiry   DateTime?
+  lastActiveAt       DateTime?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -39,6 +40,11 @@ model User {
   reportsFiled        Report[]            @relation("ReporterUser")
   auditLogs           AuditLog[]
   resetOtps           PasswordResetOtp[]
+  tenantBookings      Booking[]           @relation("TenantBookings")
+  landlordBookings    Booking[]           @relation("LandlordBookings")
+  bookingMessages     BookingMessage[]
+  deviceTokens        DeviceToken[]
+  notifications       Notification[]
 
   @@index([phone])
   @@index([role])
@@ -95,6 +101,7 @@ model Property {
   leads           ContactLead[]
   commissionPayments CommissionPayment[]
   reports         Report[]
+  bookings        Booking[]
 
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
@@ -244,5 +251,76 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([adminId])
+  @@index([createdAt])
+}
+
+// -----------------------------------------------------------------------------
+// BOOKINGS, NEGOTIATION CHAT & PUSH NOTIFICATIONS
+// -----------------------------------------------------------------------------
+
+model Booking {
+  id            String   @id @default(cuid())
+  propertyId    String
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  tenantId      String
+  tenant        User     @relation("TenantBookings", fields: [tenantId], references: [id], onDelete: Cascade)
+  landlordId    String
+  landlord      User     @relation("LandlordBookings", fields: [landlordId], references: [id], onDelete: Cascade)
+
+  checkInDate   String?  // Expected arrival date
+  duration      String?  // e.g. "شهر" | "3 أيام"
+  proposedPrice Float?
+  notes         String?
+  status        String   @default("PENDING") // "PENDING" | "NEGOTIATING" | "CONFIRMED" | "REJECTED" | "CANCELLED"
+
+  messages      BookingMessage[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([propertyId])
+  @@index([tenantId])
+  @@index([landlordId])
+  @@index([status])
+}
+
+model BookingMessage {
+  id        String   @id @default(cuid())
+  bookingId String
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  senderId  String
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  content   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([bookingId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+model DeviceToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  platform  String   @default("android") // "android" | "ios" | "web"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  type      String   @default("BOOKING") // "BOOKING" | "CHAT" | "SYSTEM"
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
   @@index([createdAt])
 }

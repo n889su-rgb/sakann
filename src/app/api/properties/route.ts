@@ -128,6 +128,8 @@ export async function POST(request: Request) {
         description: safeDescription,
         city: safeCity,
         district: safeDistrict,
+        latitude: typeof validated.latitude === "number" ? validated.latitude : null,
+        longitude: typeof validated.longitude === "number" ? validated.longitude : null,
         price: validated.price,
         currency: validated.currency,
         bedrooms: validated.bedrooms,

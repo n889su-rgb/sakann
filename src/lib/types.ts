@@ -5,6 +5,8 @@ export const createPropertySchema = z.object({
   description: z.string().optional().default(""),
   city: z.string().min(2, "يرجى تحديد المدينة"),
   district: z.string().optional(),
+  latitude: z.coerce.number().optional().nullable(),
+  longitude: z.coerce.number().optional().nullable(),
   price: z.coerce.number().min(0, "السعر يجب ألا يكون سالباً").default(0),
   currency: z.enum(["SDG", "USD"]).default("SDG"),
   bedrooms: z.coerce.number().int().min(0, "عدد الغرف يجب ألا يكون سالباً").default(0),
