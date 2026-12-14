@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
 import { GoogleAccountChooserModal } from "@/components/GoogleAccountChooserModal";
 
 interface GoogleSignInButtonProps {
@@ -18,11 +20,17 @@ export function GoogleSignInButton({
 
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-  const handleClick = () => {
+  const handleClick = async () => {
     // If real Google Client ID is configured, navigate to standard OAuth 2.0 endpoint
     if (clientId && clientId.trim() !== "" && !clientId.includes("YOUR_GOOGLE_CLIENT_ID")) {
       setLoading(true);
-      window.location.href = `/api/auth/google/login?redirect=${encodeURIComponent(redirectUrl)}`;
+      if (Capacitor.isNativePlatform()) {
+        const authUrl = `${window.location.origin}/api/auth/google/login?redirect=${encodeURIComponent(redirectUrl)}&source=app`;
+        await Browser.open({ url: authUrl });
+        setLoading(false);
+      } else {
+        window.location.href = `/api/auth/google/login?redirect=${encodeURIComponent(redirectUrl)}`;
+      }
     } else {
       // If Client ID not yet added to .env, open the account chooser modal for instant local preview
       setShowChooserModal(true);

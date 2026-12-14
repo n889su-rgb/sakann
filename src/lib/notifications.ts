@@ -110,7 +110,7 @@ export async function createAndSendNotification({
           priority: "high",
           notification: {
             icon: "ic_stat_bayt",
-            color: "#4e2e6d",
+            color: "#47ecb5",
             imageUrl: "https://sakann.vercel.app/logo.png",
             sound: "default",
             channelId: "bayt_notifications",

@@ -4,6 +4,8 @@ export async function GET(request: Request) {
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const { searchParams } = new URL(request.url);
   const redirectTarget = searchParams.get("redirect") || "/";
+  const source = searchParams.get("source") || "web";
+  const stateValue = source === "app" ? `app:${redirectTarget}` : redirectTarget;
 
   // Dynamically determine host URL so redirectUri matches request origin (localhost or trycloudflare)
   const proto = request.headers.get("x-forwarded-proto") || (request.url.startsWith("https") ? "https" : "http");
@@ -37,7 +39,7 @@ export async function GET(request: Request) {
   googleAuthUrl.searchParams.set("scope", "openid email profile");
   googleAuthUrl.searchParams.set("prompt", "select_account"); // Forces real Google Account Chooser
   googleAuthUrl.searchParams.set("access_type", "online");
-  googleAuthUrl.searchParams.set("state", redirectTarget);
+  googleAuthUrl.searchParams.set("state", stateValue);
 
   return NextResponse.redirect(googleAuthUrl.toString());
 }

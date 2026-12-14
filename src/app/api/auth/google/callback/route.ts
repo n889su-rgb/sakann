@@ -111,13 +111,45 @@ export async function GET(request: Request) {
       isProfileComplete: isAdmin ? true : isProfileComplete,
     });
 
+    const isFromApp = state.startsWith("app:");
+    const cleanRedirect = isFromApp ? state.slice(4) : state;
+
     let targetUrl = "/";
     if (isAdmin) {
       targetUrl = "/admin";
     } else if (!isProfileComplete) {
       targetUrl = "/complete-profile";
-    } else if (state && state.startsWith("/")) {
-      targetUrl = state;
+    } else if (cleanRedirect && cleanRedirect.startsWith("/")) {
+      targetUrl = cleanRedirect;
+    }
+
+    if (isFromApp) {
+      const deepLink = `app.bayt.sudan://auth-callback?token=${encodeURIComponent(token)}&target=${encodeURIComponent(targetUrl)}`;
+      const html = `<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جاري العودة لتطبيق بَيْت...</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #4e2e6d; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; text-align: center; }
+    .btn { background: #47ecb5; color: #361e4d; padding: 14px 28px; border-radius: 16px; text-decoration: none; font-weight: 800; font-size: 15px; margin-top: 18px; display: inline-block; }
+    p { font-size: 14px; color: #d6f0ee; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h2>تم تسجيل الدخول بنجاح!</h2>
+  <p>جاري إعادتك إلى تطبيق بَيْت...</p>
+  <a id="openApp" href="${deepLink}" class="btn">العودة إلى تطبيق بَيْت</a>
+  <script>
+    window.location.replace(${JSON.stringify(deepLink)});
+  </script>
+</body>
+</html>`;
+      return new NextResponse(html, {
+        status: 200,
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      });
     }
 
     const response = NextResponse.redirect(new URL(targetUrl, appUrl));
