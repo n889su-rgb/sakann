@@ -3,6 +3,7 @@ import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { NativePushListener } from "@/components/NativePushListener";
+import { AppSplashOverlay } from "@/components/AppSplashOverlay";
 
 export const metadata: Metadata = {
   title: "بَيْت | BAYT - شقق مفروشة جاهزة للإيجار",
@@ -30,6 +31,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900 pb-16 md:pb-0 font-sans" suppressHydrationWarning>
+        <AppSplashOverlay />
         <NativePushListener />
         <Navbar />
         <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-4 md:py-6">

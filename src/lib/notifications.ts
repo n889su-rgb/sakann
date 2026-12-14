@@ -98,6 +98,7 @@ export async function createAndSendNotification({
         notification: {
           title,
           body,
+          imageUrl: "https://sakann.vercel.app/logo.png",
         },
         data: {
           type,
@@ -108,6 +109,9 @@ export async function createAndSendNotification({
         android: {
           priority: "high",
           notification: {
+            icon: "ic_stat_bayt",
+            color: "#4e2e6d",
+            imageUrl: "https://sakann.vercel.app/logo.png",
             sound: "default",
             channelId: "bayt_notifications",
           },

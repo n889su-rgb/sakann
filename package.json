@@ -16,6 +16,7 @@
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
     "@capacitor/push-notifications": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
     "@prisma/client": "^5.21.1",
     "@types/leaflet": "^1.9.23",
     "@types/nodemailer": "^8.0.2",
