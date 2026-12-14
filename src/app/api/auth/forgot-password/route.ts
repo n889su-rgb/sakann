@@ -87,7 +87,16 @@ export async function POST(request: Request) {
     });
 
     // 8. Dispatch Email via Gmail SMTP
-    await sendPasswordResetOtpEmail(user.email!, otp, user.name);
+    const mailResult = await sendPasswordResetOtpEmail(user.email!, otp, user.name);
+    if (!mailResult.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "تعذر إرسال رمز التحقق عبر البريد الإلكتروني حالياً، يرجى التحقق من إعدادات SMTP في الخادم أو التواصل مع الدعم.",
+        },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({
       success: true,

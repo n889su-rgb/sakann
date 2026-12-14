@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { SplashScreen } from "@capacitor/splash-screen";
 
 export function AppSplashOverlay() {
   const [visible, setVisible] = useState(false);
@@ -8,13 +10,19 @@ export function AppSplashOverlay() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    // Show once per session on initial app entry
+
+    // Hide native Android splash smoothly once webview is ready
+    if (Capacitor.isNativePlatform()) {
+      SplashScreen.hide({ fadeOutDuration: 300 }).catch(() => {});
+    }
+
+    // Show branded launch overlay once per session
     if (sessionStorage.getItem("bayt_splash_shown")) return;
     sessionStorage.setItem("bayt_splash_shown", "1");
 
     setVisible(true);
-    const fadeTimer = setTimeout(() => setFading(true), 950);
-    const hideTimer = setTimeout(() => setVisible(false), 1350);
+    const fadeTimer = setTimeout(() => setFading(true), 1200);
+    const hideTimer = setTimeout(() => setVisible(false), 1600);
 
     return () => {
       clearTimeout(fadeTimer);
@@ -33,7 +41,7 @@ export function AppSplashOverlay() {
       {/* Subtle radial mint glow */}
       <div className="absolute w-72 h-72 rounded-full bg-[#47ecb5]/15 blur-3xl pointer-events-none" />
 
-      <div className="relative flex flex-col items-center gap-5 animate-in zoom-in-95 fade-in duration-500">
+      <div className="relative flex flex-col items-center gap-5 animate-in zoom-in-95 fade-in duration-300">
         <img
           src="/logo-full.png"
           alt="بَيْت | BAYT"

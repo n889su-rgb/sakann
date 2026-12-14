@@ -48,13 +48,13 @@ export function Navbar() {
     return () => clearInterval(timer);
   }, [user, pathname]);
 
-  // Navigation items: Guests see only "تصفح", logged-in users see "الحجوزات", "المفضلة", "أضف عقار", and "حسابي"
+  // Navigation items: Guests see only "تصفح", logged-in users see "تصفح", "الحجوزات", "المفضلة", "أضف شقتك", and "حسابي"
   const navItems = user
     ? [
         { label: "تصفح", href: "/", icon: Home },
         { label: "الحجوزات", href: "/bookings", icon: MessageSquare },
+        { label: "أضف شقتك", href: "/properties/new", icon: PlusCircle },
         { label: "المفضلة", href: "/favorites", icon: Heart },
-        { label: "أضف عقار", href: "/properties/new", icon: PlusCircle },
         { label: "حسابي", href: "/profile", icon: User },
       ]
     : [{ label: "تصفح", href: "/", icon: Home }];
@@ -149,9 +149,9 @@ export function Navbar() {
             </nav>
           )}
 
-          {/* User actions - Hidden on Admin portal */}
+          {/* User actions - Desktop only (Mobile header shows Logo only as requested) */}
           {!pathname.startsWith("/admin") && (
-            <div className="flex items-center gap-2">
+            <div className="hidden md:flex items-center gap-2">
               {/* Quick Bookings/Chat & Favorites Buttons in Header (Logged-in members only) */}
               {user && (
                 <>
@@ -233,7 +233,7 @@ export function Navbar() {
                     className="hidden md:inline-flex items-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition"
                   >
                     <PlusCircle className="w-4 h-4" />
-                    أضف عقارك
+                    أضف شقتك
                   </Link>
                 </>
               )}
@@ -246,9 +246,19 @@ export function Navbar() {
       {!pathname.startsWith("/admin") && (
         <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 py-2 px-3 shadow-lg" suppressHydrationWarning>
           <div className="flex items-center justify-around max-w-md mx-auto" suppressHydrationWarning>
-            {/* For Guests: Add Property quick tab + Login tab */}
-            {!user && (
+            {/* Guests: Far Right = تصفح | Center = أضف شقتك | Left = دخول / تسجيل */}
+            {!user ? (
               <>
+                <Link
+                  href="/"
+                  className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl transition ${
+                    pathname === "/" ? "text-brand-800 font-bold" : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  <Home className={`w-5 h-5 ${pathname === "/" ? "stroke-[2.5]" : "stroke-2"}`} />
+                  <span className="text-[11px]">تصفح</span>
+                </Link>
+
                 <Link
                   href="/properties/new"
                   className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl transition ${
@@ -258,8 +268,9 @@ export function Navbar() {
                   }`}
                 >
                   <PlusCircle className="w-5 h-5 stroke-2 text-brand-700" />
-                  <span className="text-[11px] font-bold">أضف عقار</span>
+                  <span className="text-[11px] font-bold">أضف شقتك</span>
                 </Link>
+
                 <Link
                   href="/login"
                   className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl transition ${
@@ -272,37 +283,47 @@ export function Navbar() {
                   <span className="text-[11px]">دخول / تسجيل</span>
                 </Link>
               </>
+            ) : (
+              navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href;
+                const isFavItem = item.href === "/favorites";
+                const isBookingsItem = item.href === "/bookings";
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`relative flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl transition ${
+                      isActive ? "text-brand-800 font-bold" : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    <Icon
+                      className={`w-5 h-5 ${isActive ? "stroke-[2.5]" : "stroke-2"} ${
+                        isFavItem && displayFavCount > 0 ? "fill-red-500 text-red-500" : ""
+                      }`}
+                    />
+                    <span className="text-[11px]">{item.label}</span>
+                    {isFavItem && displayFavCount > 0 && (
+                      <span className="absolute -top-1 right-2 bg-red-500 text-white text-[9px] font-extrabold w-3.5 h-3.5 rounded-full flex items-center justify-center">
+                        {displayFavCount}
+                      </span>
+                    )}
+                    {isBookingsItem && unreadAlerts > 0 && (
+                      <span className="absolute -top-1 right-2 bg-red-500 text-white text-[9px] font-extrabold w-3.5 h-3.5 rounded-full flex items-center justify-center">
+                        {unreadAlerts > 9 ? "9+" : unreadAlerts}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })
             )}
-
-            {[...navItems].reverse().map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname === item.href;
-              const isFavItem = item.href === "/favorites";
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`relative flex flex-col items-center gap-1 px-3 py-1 rounded-xl transition ${
-                    isActive ? "text-brand-800 font-bold" : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  <Icon className={`w-5 h-5 ${isActive ? "stroke-[2.5]" : "stroke-2"} ${isFavItem && displayFavCount > 0 ? "fill-red-500 text-red-500" : ""}`} />
-                  <span className="text-[11px]">{item.label}</span>
-                  {isFavItem && displayFavCount > 0 && (
-                    <span className="absolute -top-1 right-2 bg-red-500 text-white text-[9px] font-extrabold w-3.5 h-3.5 rounded-full flex items-center justify-center">
-                      {displayFavCount}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
 
             {/* Admin tab appears ONLY if the logged in user is actually an ADMIN */}
             {isAdmin && (
               <Link
                 href="/admin"
-                className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl transition ${
+                className={`flex flex-col items-center gap-1 px-2.5 py-1 rounded-xl transition ${
                   pathname.startsWith("/admin") ? "text-emerald-700 font-bold" : "text-slate-400"
                 }`}
               >
