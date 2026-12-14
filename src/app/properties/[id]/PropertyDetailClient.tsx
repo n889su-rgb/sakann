@@ -303,7 +303,7 @@ export default function PropertyDetailClient({
           <div className="space-y-1.5">
             <h3 className="text-base font-extrabold text-slate-900">بيانات صاحب العقار مخفية</h3>
             <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-              رقم هاتف المالك والتواصل المباشر عبر الاتصال والواتساب مخصص للأعضاء المسجلين. يرجى تسجيل الدخول أو إنشاء حساب مجاناً للتواصل الفوري.
+              التواصل مع المالك مخصص للأعضاء المسجلين. يرجى تسجيل الدخول أو إنشاء حساب مجاناً للتواصل الفوري.
             </p>
           </div>
           <Link
@@ -311,13 +311,13 @@ export default function PropertyDetailClient({
             className="inline-flex items-center justify-center gap-2 bg-brand-800 hover:bg-brand-700 active:scale-95 text-white py-3.5 px-6 rounded-2xl text-xs font-bold transition shadow-md w-full sm:w-auto"
           >
             <LogIn className="w-4 h-4" />
-            تسجيل الدخول / إنشاء حساب لإظهار رقم المالك
+            تسجيل الدخول / إنشاء حساب للتواصل مع المالك
           </Link>
         </div>
       ) : (
         <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">التواصل المباشر مع صاحب العقار</span>
+            <span className="text-xs font-bold text-slate-700">التواصل مع صاحب العقار</span>
             {property.landlord?.name && (
               <span className="text-xs font-semibold text-brand-800 bg-brand-50 px-2.5 py-1 rounded-lg">
                 المعلن: {property.landlord.name}
@@ -334,35 +334,17 @@ export default function PropertyDetailClient({
             >
               {bookingLoading ? (
                 <>
-                  <Loader2 className="w-5 h-5 animate-spin text-brand-400" />
-                  <span>جاري فتح غرفة التفاوض...</span>
+                  <Loader2 className="w-5 h-5 animate-spin text-brand-300" />
+                  <span>جاري فتح المحادثة...</span>
                 </>
               ) : (
                 <>
-                  <MessageSquare className="w-5 h-5 text-brand-400" />
-                  <span>تفاوض ودردشة مع المالك</span>
+                  <MessageSquare className="w-5 h-5 text-brand-300" />
+                  <span>تواصل مع المالك</span>
                 </>
               )}
             </button>
           )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              onClick={() => handleOpenContact("PHONE_CALL")}
-              className="flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 active:scale-95 text-white py-3 px-4 rounded-2xl text-xs font-bold transition shadow-sm"
-            >
-              <Phone className="w-4 h-4" />
-              اتصال هاتفي
-            </button>
-
-            <button
-              onClick={() => handleOpenContact("WHATSAPP")}
-              className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white py-3 px-4 rounded-2xl text-xs font-bold transition shadow-sm"
-            >
-              <MessageSquare className="w-4 h-4" />
-              مراسلة عبر واتساب
-            </button>
-          </div>
 
           {commissionEnabled && (
             <p className="text-[11px] text-slate-500 text-center font-medium pt-1">

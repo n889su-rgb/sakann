@@ -91,8 +91,8 @@ export function Navbar() {
       <header className="sticky top-0 z-40 w-full glass-header border-b border-slate-200/80 px-4 py-3" suppressHydrationWarning>
         <div className="max-w-5xl mx-auto flex items-center justify-between" suppressHydrationWarning>
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-white border border-slate-200/90 p-1 flex items-center justify-center shadow-sm group-hover:border-brand-700 transition">
-              <Image src="/logo.png" alt="بَيْت BAYT" width={36} height={36} className="w-full h-full object-contain" priority />
+            <div className="w-10 h-10 rounded-xl bg-[#47ecb5] overflow-hidden flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+              <Image src="/logo.png" alt="بَيْت BAYT" width={40} height={40} className="w-full h-full object-cover" priority />
             </div>
             <div>
               <span className="text-xl font-extrabold tracking-tight text-brand-900 block leading-tight">

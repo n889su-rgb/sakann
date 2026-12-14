@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   MapPin,
   Bed,
   Bath,
-  Phone,
   MessageSquare,
   Zap,
   Sun,
@@ -19,6 +19,7 @@ import {
   Check,
   LogIn,
   X,
+  Loader2,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { useFavorites } from "@/lib/favorites";
@@ -49,10 +50,34 @@ export function PropertyCard({ property, onContactClick, isGuest }: PropertyCard
     property.images[0]?.url ||
     "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80";
 
+  const router = useRouter();
   const { isFav, toggle, mounted } = useFavorites();
   const isFavorite = mounted && !isGuest && isFav(property.id);
   const [copied, setCopied] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [contactLoading, setContactLoading] = useState(false);
+
+  const handleContactOwner = async () => {
+    if (contactLoading) return;
+    setContactLoading(true);
+    try {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ propertyId: property.id }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.booking?.id) {
+        router.push(`/bookings/${data.booking.id}`);
+        return;
+      }
+      router.push(`/properties/${property.id}`);
+    } catch {
+      router.push(`/properties/${property.id}`);
+    } finally {
+      setContactLoading(false);
+    }
+  };
 
   const handleShare = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -219,23 +244,24 @@ export function PropertyCard({ property, onContactClick, isGuest }: PropertyCard
               <span>بيانات المالك مخفية • سجل دخول للتواصل</span>
             </Link>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => onContactClick(property, "PHONE_CALL")}
-                className="flex items-center justify-center gap-1.5 bg-brand-800 hover:bg-brand-700 active:scale-95 text-white py-2.5 px-3 rounded-xl text-xs font-bold transition shadow-sm"
-              >
-                <Phone className="w-4 h-4" />
-                اتصال هاتفي
-              </button>
-
-              <button
-                onClick={() => onContactClick(property, "WHATSAPP")}
-                className="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white py-2.5 px-3 rounded-xl text-xs font-bold transition shadow-sm"
-              >
-                <MessageSquare className="w-4 h-4" />
-                واتساب المالك
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={contactLoading}
+              onClick={handleContactOwner}
+              className="w-full flex items-center justify-center gap-2 bg-brand-800 hover:bg-brand-700 active:scale-95 text-white py-2.5 px-3 rounded-xl text-xs font-bold transition shadow-sm cursor-pointer disabled:opacity-60"
+            >
+              {contactLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>جاري الفتح...</span>
+                </>
+              ) : (
+                <>
+                  <MessageSquare className="w-4 h-4" />
+                  <span>تواصل مع المالك</span>
+                </>
+              )}
+            </button>
           )}
         </div>
       </div>

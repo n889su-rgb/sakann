@@ -5,9 +5,9 @@
 @tailwind utilities;
 
 :root {
-  --primary: #4e2e6d;
-  --primary-light: #5d3882;
-  --primary-soft: #d6f0ee;
+  --primary: #047857;
+  --primary-light: #059669;
+  --primary-soft: #d1fae5;
   --accent: #47ecb5;
   --background: #f8fafc;
   --card: #ffffff;

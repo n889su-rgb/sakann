@@ -40,15 +40,15 @@ export function AppSplashOverlay() {
         <img
           src="/logo-full.png"
           alt="بَيْت | BAYT"
-          className="w-52 sm:w-60 h-auto object-contain drop-shadow-md"
+          className="w-52 sm:w-60 h-auto object-contain drop-shadow-sm"
         />
 
         <div className="flex flex-col items-center gap-2">
-          <p className="text-xs sm:text-sm font-extrabold text-[#4e2e6d] tracking-wide">
+          <p className="text-xs sm:text-sm font-extrabold text-white tracking-wide">
             شقق مفروشة جاهزة للإيجار في السودان
           </p>
-          <div className="w-24 h-1 rounded-full bg-[#4e2e6d]/20 overflow-hidden">
-            <div className="h-full bg-[#4e2e6d] rounded-full animate-pulse w-2/3 mx-auto" />
+          <div className="w-24 h-1 rounded-full bg-white/30 overflow-hidden">
+            <div className="h-full bg-white rounded-full animate-pulse w-2/3 mx-auto" />
           </div>
         </div>
       </div>

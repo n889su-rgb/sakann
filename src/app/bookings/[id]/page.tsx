@@ -212,16 +212,6 @@ export default function BookingChatPage() {
             </p>
           </div>
         </div>
-
-        {otherUser?.phone && booking.status !== "PENDING" && (
-          <a
-            href={`tel:+${otherUser.phone.replace(/\D/g, "")}`}
-            className="p-2.5 rounded-xl bg-brand-800 hover:bg-brand-700 text-white shadow-sm transition shrink-0"
-            title="اتصال هاتفي"
-          >
-            <Phone className="w-4 h-4" />
-          </a>
-        )}
       </div>
 
       {/* Booking Info & Action Banner */}

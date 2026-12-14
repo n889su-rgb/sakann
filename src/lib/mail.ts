@@ -81,7 +81,7 @@ function buildOtpEmailHtml(otp: string, userName?: string): string {
           
           <!-- Header with BAYT Branding -->
           <tr>
-            <td style="background-color: #4e2e6d; padding: 32px 24px; text-align: center;">
+            <td style="background-color: #047857; padding: 32px 24px; text-align: center;">
               <h1 style="margin: 0; color: #ffffff; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">
                 بَيْت <span style="font-size: 14px; font-weight: 600; color: #47ecb5; letter-spacing: 2px;">BAYT</span>
               </h1>
