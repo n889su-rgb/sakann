@@ -1,15 +1,24 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { Capacitor } from "@capacitor/core";
 import { Home, ShieldCheck, PhoneCall, Sparkles } from "lucide-react";
 
 export function Footer() {
   const pathname = usePathname();
+  const [isNativeApp, setIsNativeApp] = useState(false);
 
-  // Hide customer footer on Admin pages
-  if (pathname?.startsWith("/admin")) {
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      setIsNativeApp(true);
+    }
+  }, []);
+
+  // Hide customer footer on Admin pages or inside the Native Mobile App
+  if (pathname?.startsWith("/admin") || isNativeApp) {
     return null;
   }
 
@@ -17,7 +26,7 @@ export function Footer() {
   const SHOW_DEVELOPER_CREDIT = false;
 
   return (
-    <footer className="mt-auto border-t border-slate-200/90 bg-white/70 backdrop-blur-sm text-slate-600">
+    <footer className="hidden md:block mt-auto border-t border-slate-200/90 bg-white/70 backdrop-blur-sm text-slate-600">
       <div className="max-w-5xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pb-6 border-b border-slate-100">
           {/* Brand info */}

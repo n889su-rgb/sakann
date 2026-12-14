@@ -821,6 +821,39 @@ export default function ProfilePage() {
         )}
       </div>
 
+      {/* App Info, Legal & Support Card (Native App Style) */}
+      <div className="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm space-y-3">
+        <h3 className="text-sm font-bold text-slate-900">حول التطبيق والدعم</h3>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-bold">
+          <Link
+            href="/terms"
+            className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-200/70 transition"
+          >
+            <span>شروط الاستخدام والعمولة</span>
+            <span className="text-slate-400">←</span>
+          </Link>
+          <Link
+            href="/privacy"
+            className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 hover:bg-brand-50 text-slate-700 hover:text-brand-800 border border-slate-200/70 transition"
+          >
+            <span>سياسة الخصوصية</span>
+            <span className="text-slate-400">←</span>
+          </Link>
+          <a
+            href="https://wa.me/249111900328?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%A8%D9%8A%D8%AA"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/80 transition"
+          >
+            <span>الدعم الفني (واتساب)</span>
+            <span>💬</span>
+          </a>
+        </div>
+        <p className="text-[11px] text-slate-400 text-center pt-1 font-medium">
+          تطبيق بَيْت العقارية • BAYT v1.0 © {new Date().getFullYear()}
+        </p>
+      </div>
+
       {/* Payment Receipt Modal */}
       {showPaymentModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
