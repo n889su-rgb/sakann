@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MapPin, Navigation, Loader2, X, CheckCircle2 } from "lucide-react";
+import { MapPin, Navigation, Loader2, X, CheckCircle2, Layers } from "lucide-react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -31,13 +31,15 @@ export function LocationPickerMap({ city, latitude, longitude, onChange }: Locat
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerRef = useRef<L.Marker | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const [locating, setLocating] = useState(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
+  const [mapType, setMapType] = useState<"STREETS" | "SATELLITE">("STREETS");
 
   const createCustomIcon = () =>
     L.divIcon({
       className: "bayt-custom-pin",
-      html: `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#4e2e6d;border:3px solid #47ecb5;transform:rotate(-45deg);box-shadow:0 4px 12px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;border-radius:50%;background:#ffffff;transform:rotate(45deg);"></div></div>`,
+      html: `<div style="width:28px;height:28px;border-radius:50% 50% 50% 0;background:#047857;border:3px solid #47ecb5;transform:rotate(-45deg);box-shadow:0 4px 12px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;border-radius:50%;background:#ffffff;transform:rotate(45deg);"></div></div>`,
       iconSize: [28, 28],
       iconAnchor: [14, 28],
     });
@@ -52,13 +54,15 @@ export function LocationPickerMap({ city, latitude, longitude, onChange }: Locat
 
     const map = L.map(mapContainerRef.current, {
       center: defaultCenter,
-      zoom: latitude && longitude ? 15 : 12,
+      zoom: latitude && longitude ? 16 : 13,
       attributionControl: false,
     });
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
+    const layer = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&hl=ar&x={x}&y={y}&z={z}", {
+      subdomains: ["0", "1", "2", "3"],
+      maxZoom: 20,
     }).addTo(map);
+    tileLayerRef.current = layer;
 
     if (latitude && longitude) {
       const m = L.marker([latitude, longitude], {
@@ -99,15 +103,23 @@ export function LocationPickerMap({ city, latitude, longitude, onChange }: Locat
       map.remove();
       mapRef.current = null;
       markerRef.current = null;
+      tileLayerRef.current = null;
     };
   }, []);
+
+  // Switch Google Maps layer between Streets and Satellite Hybrid
+  useEffect(() => {
+    if (!mapRef.current || !tileLayerRef.current) return;
+    const lyrs = mapType === "SATELLITE" ? "y" : "m";
+    tileLayerRef.current.setUrl(`https://mt{s}.google.com/vt/lyrs=${lyrs}&hl=ar&x={x}&y={y}&z={z}`);
+  }, [mapType]);
 
   // Re-center map when city changes (only if no pin placed yet)
   useEffect(() => {
     if (!mapRef.current || (latitude && longitude)) return;
     const coords = SUDAN_CITY_COORDS[city];
     if (coords) {
-      mapRef.current.setView(coords, 12);
+      mapRef.current.setView(coords, 13);
     }
   }, [city]);
 
@@ -128,7 +140,7 @@ export function LocationPickerMap({ city, latitude, longitude, onChange }: Locat
         });
         markerRef.current = m;
       }
-      mapRef.current.setView([latitude, longitude], 15);
+      mapRef.current.setView([latitude, longitude], 16);
     } else if (markerRef.current) {
       mapRef.current.removeLayer(markerRef.current);
       markerRef.current = null;
@@ -167,7 +179,7 @@ export function LocationPickerMap({ city, latitude, longitude, onChange }: Locat
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
           <MapPin className="w-4 h-4 text-brand-700" />
-          <span>موقع الشقة الدقيق على الخريطة (GPS)</span>
+          <span>موقع الشقة على خرائط جوجل (GPS)</span>
         </label>
 
         <div className="flex items-center gap-2">
@@ -184,7 +196,7 @@ export function LocationPickerMap({ city, latitude, longitude, onChange }: Locat
               </>
             ) : (
               <>
-                <Navigation className="w-3.5 h-3.5 text-brand-400" />
+                <Navigation className="w-3.5 h-3.5 text-brand-300" />
                 <span>التقاط موقعي الحالي (GPS)</span>
               </>
             )}
@@ -211,9 +223,20 @@ export function LocationPickerMap({ city, latitude, longitude, onChange }: Locat
 
       <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-slate-100">
         <div ref={mapContainerRef} className="w-full h-56 z-0" />
+
+        {/* Google Maps View Switcher */}
+        <button
+          type="button"
+          onClick={() => setMapType((prev) => (prev === "STREETS" ? "SATELLITE" : "STREETS"))}
+          className="absolute top-2.5 left-2.5 z-[400] inline-flex items-center gap-1.5 bg-white/95 hover:bg-white border border-slate-200 px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-slate-700 shadow-sm transition cursor-pointer"
+        >
+          <Layers className="w-3.5 h-3.5 text-brand-700" />
+          <span>{mapType === "STREETS" ? "قمر صناعي (Google)" : "خريطة الشوارع"}</span>
+        </button>
+
         {!latitude && !longitude && (
           <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-[400] bg-white/95 backdrop-blur-sm border border-slate-200 px-3 py-1 rounded-full text-[11px] font-bold text-slate-700 shadow-sm pointer-events-none whitespace-nowrap">
-            اضغط على الخريطة لوضع دبوس موقع الشقة أو استخدم زر GPS
+            اضغط على خريطة جوجل لوضع دبوس موقع الشقة أو استخدم زر GPS
           </div>
         )}
       </div>

@@ -340,7 +340,7 @@ export default function PropertyDetailClient({
               ) : (
                 <>
                   <MessageSquare className="w-5 h-5 text-brand-300" />
-                  <span>تواصل مع المالك</span>
+                  <span>حجز</span>
                 </>
               )}
             </button>

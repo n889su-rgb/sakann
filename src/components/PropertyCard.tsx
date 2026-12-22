@@ -258,7 +258,7 @@ export function PropertyCard({ property, onContactClick, isGuest }: PropertyCard
               ) : (
                 <>
                   <MessageSquare className="w-4 h-4" />
-                  <span>تواصل مع المالك</span>
+                  <span>حجز</span>
                 </>
               )}
             </button>
