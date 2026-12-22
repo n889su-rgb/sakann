@@ -39,12 +39,14 @@ export default function PropertyDetailClient({
   tenantCommissionPercent,
   isGuest = false,
   isOwner = false,
+  hasConfirmedBooking = false,
 }: {
   property: any;
   commissionEnabled: boolean;
   tenantCommissionPercent: number;
   isGuest?: boolean;
   isOwner?: boolean;
+  hasConfirmedBooking?: boolean;
 }) {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -325,25 +327,60 @@ export default function PropertyDetailClient({
             )}
           </div>
 
-          {!isOwner && (
-            <button
-              type="button"
-              disabled={bookingLoading}
-              onClick={handleStartNegotiation}
-              className="w-full flex items-center justify-center gap-2 bg-brand-800 hover:bg-brand-700 active:scale-98 text-white py-3.5 px-4 rounded-2xl text-sm font-extrabold transition shadow-md cursor-pointer disabled:opacity-60"
-            >
-              {bookingLoading ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin text-brand-300" />
-                  <span>جاري فتح المحادثة...</span>
-                </>
-              ) : (
-                <>
-                  <MessageSquare className="w-5 h-5 text-brand-300" />
-                  <span>حجز</span>
-                </>
+          {hasConfirmedBooking || isOwner ? (
+            <div className="space-y-3">
+              {hasConfirmedBooking && (
+                <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-900 text-center">
+                  ✅ تم تأكيد حجزك! يمكنك الآن الاتصال أو مراسلة المالك مباشرة:
+                </div>
               )}
-            </button>
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  onClick={() => handleOpenContact("PHONE_CALL")}
+                  className="flex items-center justify-center gap-2 bg-brand-800 hover:bg-brand-700 active:scale-95 text-white py-3 px-4 rounded-2xl text-xs font-bold transition shadow-sm cursor-pointer"
+                >
+                  <Phone className="w-4 h-4" />
+                  اتصال هاتفي
+                </button>
+
+                <button
+                  onClick={() => handleOpenContact("WHATSAPP")}
+                  className="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white py-3 px-4 rounded-2xl text-xs font-bold transition shadow-sm cursor-pointer"
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  واتساب المالك
+                </button>
+              </div>
+            </div>
+          ) : property.status !== "ACTIVE" ? (
+            <div className="p-3.5 bg-slate-100 border border-slate-200 rounded-2xl text-center text-xs font-bold text-slate-600">
+              هذا العقار محجوز / غير متاح حالياً
+            </div>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={bookingLoading}
+                onClick={handleStartNegotiation}
+                className="w-full flex items-center justify-center gap-2 bg-brand-800 hover:bg-brand-700 active:scale-98 text-white py-3.5 px-4 rounded-2xl text-sm font-extrabold transition shadow-md cursor-pointer disabled:opacity-60"
+              >
+                {bookingLoading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin text-brand-300" />
+                    <span>جاري فتح المحادثة...</span>
+                  </>
+                ) : (
+                  <>
+                    <MessageSquare className="w-5 h-5 text-brand-300" />
+                    <span>حجز</span>
+                  </>
+                )}
+              </button>
+
+              <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] font-bold text-amber-900 text-center">
+                ℹ️ ملاحظة: ستظهر بيانات الاتصال (رقم الهاتف والواتساب) بعد الاتفاق وتأكيد الحجز من قِبل المالك.
+              </div>
+            </>
           )}
 
           {commissionEnabled && (

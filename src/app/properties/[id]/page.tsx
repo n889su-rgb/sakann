@@ -38,17 +38,31 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
   const isGuest = !user;
   const isOwner = Boolean(user && (user.id === property.landlordId || user.role === "ADMIN" || user.role === "SUPER_ADMIN"));
 
-  // Mask landlord data if visitor is a guest
-  const sanitizedProperty = isGuest
+  // Check if current logged-in user has a CONFIRMED booking on this property
+  const confirmedBooking = user
+    ? await prisma.booking.findFirst({
+        where: {
+          propertyId: property.id,
+          tenantId: user.id,
+          status: "CONFIRMED",
+        },
+        select: { id: true },
+      })
+    : null;
+  const hasConfirmedBooking = Boolean(confirmedBooking);
+
+  // Mask landlord contact info unless user is Owner/Admin or has a CONFIRMED booking
+  const canSeeContact = isOwner || hasConfirmedBooking;
+  const sanitizedProperty = !canSeeContact
     ? {
         ...property,
-        contactPhone: "مخفي للضيوف",
+        contactPhone: "مخفي حتى تأكيد الحجز",
         whatsappNumber: null,
         landlord: property.landlord
           ? {
               ...property.landlord,
-              name: "صاحب العقار",
-              phone: "مخفي للضيوف",
+              name: isGuest ? "صاحب العقار" : property.landlord.name,
+              phone: "مخفي حتى تأكيد الحجز",
             }
           : null,
       }
@@ -79,6 +93,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
         tenantCommissionPercent={settings?.tenantCommissionPercent ?? 5.0}
         isGuest={isGuest}
         isOwner={isOwner}
+        hasConfirmedBooking={hasConfirmedBooking}
       />
     </div>
   );

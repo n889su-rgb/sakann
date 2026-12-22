@@ -175,12 +175,11 @@ export async function PATCH(
         },
       });
 
-      if (markPropertyRented) {
-        await prisma.property.update({
-          where: { id: booking.propertyId },
-          data: { status: "RENTED" },
-        });
-      }
+      // Automatically mark property as unavailable / reserved (RENTED) upon booking confirmation
+      await prisma.property.update({
+        where: { id: booking.propertyId },
+        data: { status: "RENTED" },
+      });
 
       const detailsParts = [
         checkInDate ? `تاريخ الوصول: ${checkInDate}` : null,

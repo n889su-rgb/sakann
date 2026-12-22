@@ -13,10 +13,10 @@ export async function GET(request: Request) {
     const currency = searchParams.get("currency") || "";
     const maxPrice = searchParams.get("maxPrice") ? parseFloat(searchParams.get("maxPrice")!) : undefined;
     const bedrooms = searchParams.get("bedrooms") ? parseInt(searchParams.get("bedrooms")!) : undefined;
-    const status = searchParams.get("status") || "ACTIVE";
+    const status = searchParams.get("status") || "DEFAULT";
 
     const whereClause: any = {
-      status: status === "ALL" ? undefined : status,
+      status: status === "ALL" ? undefined : status === "DEFAULT" ? { in: ["ACTIVE", "RENTED"] } : status,
     };
 
     if (city) {

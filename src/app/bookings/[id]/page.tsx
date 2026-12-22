@@ -243,6 +243,52 @@ export default function BookingChatPage() {
           </p>
         )}
 
+        {!isLandlord && (booking.status === "PENDING" || booking.status === "NEGOTIATING") && (
+          <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] font-bold text-amber-900 flex items-center gap-2">
+            <span>ℹ️</span>
+            <span>ملاحظة: ستظهر بيانات الاتصال (رقم الهاتف والواتساب) بعد الاتفاق وتأكيد الحجز من قِبل المالك.</span>
+          </div>
+        )}
+
+        {booking.status === "CONFIRMED" && (
+          <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2.5">
+            <div className="flex items-center justify-between text-xs font-extrabold text-emerald-900">
+              <span>✅ تم تأكيد الحجز — بيانات التواصل المباشر:</span>
+              <span className="font-mono dir-ltr text-emerald-800">
+                +{(isLandlord ? booking.tenant?.phone : (booking.property?.contactPhone || booking.landlord?.phone))?.replace(/\D/g, "")}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {(() => {
+                const rawPhone = (isLandlord ? booking.tenant?.phone : (booking.property?.contactPhone || booking.landlord?.phone)) || "";
+                const cleaned = rawPhone.replace(/\D/g, "");
+                const waRaw = (isLandlord ? booking.tenant?.phone : (booking.property?.whatsappNumber || booking.property?.contactPhone || booking.landlord?.phone)) || "";
+                const waCleaned = waRaw.replace(/\D/g, "");
+                return (
+                  <>
+                    <a
+                      href={`tel:+${cleaned}`}
+                      className="flex items-center justify-center gap-1.5 bg-brand-800 hover:bg-brand-700 text-white py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm transition"
+                    >
+                      <Phone className="w-4 h-4" />
+                      <span>اتصال هاتفي</span>
+                    </a>
+                    <a
+                      href={`https://wa.me/${waCleaned}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 px-3 rounded-xl text-xs font-bold shadow-sm transition"
+                    >
+                      <MessageSquare className="w-4 h-4" />
+                      <span>واتساب</span>
+                    </a>
+                  </>
+                );
+              })()}
+            </div>
+          </div>
+        )}
+
         {/* Landlord Action Controls */}
         {isLandlord && booking.status === "PENDING" && (
           <div className="flex flex-wrap gap-2 pt-1">

@@ -148,8 +148,8 @@ export function PropertyCard({ property, onContactClick, isGuest }: PropertyCard
             متاح للحجز الفوري
           </div>
         ) : (
-          <div className="absolute top-3 left-3 bg-slate-800/90 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">
-            تم التأجير
+          <div className="absolute top-3 left-3 bg-slate-700/90 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg backdrop-blur-sm">
+            محجوز / غير متاح
           </div>
         )}
 
@@ -235,13 +235,17 @@ export function PropertyCard({ property, onContactClick, isGuest }: PropertyCard
 
         {/* Direct Action Buttons: Hidden for Guests */}
         <div className="mt-4 pt-3 border-t border-slate-100">
-          {isGuest ? (
+          {property.status !== "ACTIVE" ? (
+            <div className="w-full flex items-center justify-center gap-2 bg-slate-100 text-slate-500 border border-slate-200 py-2.5 px-3 rounded-xl text-xs font-bold">
+              <span>هذا العقار محجوز / غير متاح حالياً</span>
+            </div>
+          ) : isGuest ? (
             <Link
               href={`/login?redirect=/properties/${property.id}`}
               className="w-full flex items-center justify-center gap-2 bg-slate-50 hover:bg-brand-50 text-slate-700 hover:text-brand-900 border border-slate-200/90 py-2.5 px-3 rounded-xl text-xs font-bold transition shadow-sm"
             >
               <Lock className="w-3.5 h-3.5 text-brand-700" />
-              <span>بيانات المالك مخفية • سجل دخول للتواصل</span>
+              <span>بيانات المالك مخفية • سجل دخول للحجز</span>
             </Link>
           ) : (
             <button
