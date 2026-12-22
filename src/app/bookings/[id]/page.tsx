@@ -224,16 +224,16 @@ export default function BookingChatPage() {
       <div className="px-4 py-3 bg-brand-50/70 border-b border-brand-200/70 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2 font-bold text-slate-700">
-            {booking.checkInDate && <span>📅 الوصول: {booking.checkInDate}</span>}
-            {booking.duration && <span>• ⏱️ المدة: {booking.duration}</span>}
+            {booking.checkInDate && <span>الوصول: {booking.checkInDate}</span>}
+            {booking.duration && <span>• المدة: {booking.duration}</span>}
           </div>
 
           <span className="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-white border border-brand-200 text-brand-800">
-            {booking.status === "PENDING" && "⏳ بانتظار موافقة المالك"}
-            {booking.status === "NEGOTIATING" && "💬 جاري التفاوض"}
-            {booking.status === "CONFIRMED" && "✅ تم تأكيد الحجز"}
-            {booking.status === "REJECTED" && "❌ مرفوض"}
-            {booking.status === "CANCELLED" && "🚫 ملغي"}
+            {booking.status === "PENDING" && "بانتظار موافقة المالك"}
+            {booking.status === "NEGOTIATING" && "جاري التفاوض"}
+            {booking.status === "CONFIRMED" && "تم تأكيد الحجز"}
+            {booking.status === "REJECTED" && "مرفوض"}
+            {booking.status === "CANCELLED" && "ملغي"}
           </span>
         </div>
 
@@ -244,16 +244,15 @@ export default function BookingChatPage() {
         )}
 
         {!isLandlord && (booking.status === "PENDING" || booking.status === "NEGOTIATING") && (
-          <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] font-bold text-amber-900 flex items-center gap-2">
-            <span>ℹ️</span>
-            <span>ملاحظة: ستظهر بيانات الاتصال (رقم الهاتف والواتساب) بعد الاتفاق وتأكيد الحجز من قِبل المالك.</span>
+          <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] font-bold text-amber-900">
+            ملاحظة: ستظهر بيانات الاتصال (رقم الهاتف والواتساب) بعد الاتفاق وتأكيد الحجز من قِبل المالك.
           </div>
         )}
 
         {booking.status === "CONFIRMED" && (
           <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl space-y-2.5">
             <div className="flex items-center justify-between text-xs font-extrabold text-emerald-900">
-              <span>✅ تم تأكيد الحجز — بيانات التواصل المباشر:</span>
+              <span>تم تأكيد الحجز — بيانات التواصل المباشر:</span>
               <span className="font-mono dir-ltr text-emerald-800">
                 +{(isLandlord ? booking.tenant?.phone : (booking.property?.contactPhone || booking.landlord?.phone))?.replace(/\D/g, "")}
               </span>

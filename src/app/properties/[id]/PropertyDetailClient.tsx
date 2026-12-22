@@ -331,7 +331,7 @@ export default function PropertyDetailClient({
             <div className="space-y-3">
               {hasConfirmedBooking && (
                 <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-900 text-center">
-                  ✅ تم تأكيد حجزك! يمكنك الآن الاتصال أو مراسلة المالك مباشرة:
+                  تم تأكيد حجزك! يمكنك الآن الاتصال أو مراسلة المالك مباشرة:
                 </div>
               )}
               <div className="grid grid-cols-2 gap-3">
@@ -378,7 +378,7 @@ export default function PropertyDetailClient({
               </button>
 
               <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] font-bold text-amber-900 text-center">
-                ℹ️ ملاحظة: ستظهر بيانات الاتصال (رقم الهاتف والواتساب) بعد الاتفاق وتأكيد الحجز من قِبل المالك.
+                ملاحظة: ستظهر بيانات الاتصال (رقم الهاتف والواتساب) بعد الاتفاق وتأكيد الحجز من قِبل المالك.
               </div>
             </>
           )}

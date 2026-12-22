@@ -122,7 +122,7 @@ export async function PATCH(
         data: {
           bookingId: booking.id,
           senderId: user.id,
-          content: "✅ تمت الموافقة على طلب الحجز! يمكنكم التفاوض هنا والاتفاق على كافة التفاصيل.",
+          content: "تمت الموافقة على طلب الحجز! يمكنكم التفاوض هنا والاتفاق على كافة التفاصيل.",
         },
       });
 
@@ -191,7 +191,7 @@ export async function PATCH(
         data: {
           bookingId: booking.id,
           senderId: user.id,
-          content: `🤝 تم تأكيد إتمام الحجز بنجاح عبر منصة بَيْت!${summaryText}`,
+          content: `تم تأكيد إتمام الحجز بنجاح عبر منصة بَيْت!${summaryText}`,
         },
       });
 
