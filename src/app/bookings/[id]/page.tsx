@@ -63,6 +63,9 @@ export default function BookingChatPage() {
       }
       setBooking(bookData.booking);
       setMessages(bookData.booking.messages || []);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("bayt:notifications-updated"));
+      }
     } catch {
       setError("حدث خطأ أثناء الاتصال بالخادم");
     } finally {
@@ -78,6 +81,9 @@ export default function BookingChatPage() {
         setMessages((prev) => {
           if (data.messages.length !== prev.length) {
             setTimeout(scrollToBottom, 100);
+            if (typeof window !== "undefined") {
+              window.dispatchEvent(new Event("bayt:notifications-updated"));
+            }
           }
           return data.messages;
         });

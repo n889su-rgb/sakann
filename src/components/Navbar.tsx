@@ -45,7 +45,11 @@ export function Navbar() {
     };
     checkNotifs();
     const timer = setInterval(checkNotifs, 15000);
-    return () => clearInterval(timer);
+    window.addEventListener("bayt:notifications-updated", checkNotifs);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("bayt:notifications-updated", checkNotifs);
+    };
   }, [user, pathname]);
 
   // Navigation items: Guests see only "تصفح", logged-in users see "تصفح", "الحجوزات", "المفضلة", "أضف شقتك", and "حسابي"

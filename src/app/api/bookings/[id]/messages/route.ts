@@ -36,14 +36,24 @@ export async function GET(
       return NextResponse.json({ success: false, error: "غير مصرح" }, { status: 403 });
     }
 
-    await prisma.bookingMessage.updateMany({
-      where: {
-        bookingId: booking.id,
-        senderId: { not: user.id },
-        isRead: false,
-      },
-      data: { isRead: true },
-    });
+    await Promise.all([
+      prisma.bookingMessage.updateMany({
+        where: {
+          bookingId: booking.id,
+          senderId: { not: user.id },
+          isRead: false,
+        },
+        data: { isRead: true },
+      }),
+      prisma.notification.updateMany({
+        where: {
+          userId: user.id,
+          link: `/bookings/${booking.id}`,
+          isRead: false,
+        },
+        data: { isRead: true },
+      }),
+    ]);
 
     const messages = await prisma.bookingMessage.findMany({
       where: { bookingId: booking.id },

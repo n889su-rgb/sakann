@@ -48,15 +48,25 @@ export async function GET(
       return NextResponse.json({ success: false, error: "غير مصرح لك بالوصول لهذه المحادثة" }, { status: 403 });
     }
 
-    // Mark incoming messages as read
-    await prisma.bookingMessage.updateMany({
-      where: {
-        bookingId: booking.id,
-        senderId: { not: user.id },
-        isRead: false,
-      },
-      data: { isRead: true },
-    });
+    // Mark incoming messages and related notifications as read
+    await Promise.all([
+      prisma.bookingMessage.updateMany({
+        where: {
+          bookingId: booking.id,
+          senderId: { not: user.id },
+          isRead: false,
+        },
+        data: { isRead: true },
+      }),
+      prisma.notification.updateMany({
+        where: {
+          userId: user.id,
+          link: `/bookings/${booking.id}`,
+          isRead: false,
+        },
+        data: { isRead: true },
+      }),
+    ]);
 
     return NextResponse.json({ success: true, booking });
   } catch (error: any) {
